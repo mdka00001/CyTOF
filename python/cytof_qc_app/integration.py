@@ -30,6 +30,10 @@ class IntegrationInput(QCObject):
             obj._inplace_subset_var(markers)
             obj.obs["batch"] = batch
         data = ad.concat(objects, join="inner", label=None, index_unique="::")
+        for column in data.obs.select_dtypes(include="object"):
+            kinds = {type(value) for value in data.obs[column].dropna()}
+            if len(kinds) > 1 or (kinds and next(iter(kinds)) is not str):
+                data.obs[column] = data.obs[column].astype("string").astype("category")
         data.obs_names.name = "obs_id"
         data.var = objects[0].var.loc[markers].copy()
         return data
